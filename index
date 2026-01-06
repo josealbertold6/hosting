@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Tesoro - Tienda de Abarrotes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== VARIABLES Y CONFIGURACIÓN ISO 25010 ===== */
+        :root {
+            /* Modo cálido predeterminado (2700K-3000K) */
+            --primary-color: #8B0000;
+            --primary-light: #b30000;
+            --primary-dark: #5a0000;
+            --secondary-color: #FFD700;
+            --accent-color: #008000;
+            
+            /* Colores para estados */
+            --focus-color: #0066cc;
+            --success-color: #2e7d32;
+            --warning-color: #ed6c02;
+            --error-color: #d32f2f;
+            
+            /* Escala de colores para modo cálido */
+            --text-primary: #5a3714;
+            --text-secondary: #8b4513;
+            --text-disabled: #a67c52;
+            --background-light: #fff8f0;
+            --background-dark: #fff0e0;
+            --border-color: #deb887;
+            
+            /* Tipografía */
+            --font-family: 'Segoe UI', Arial, sans-serif;
+            --font-size-base: 16px;
+            --line-height: 1.6;
+            
+            /* Espaciado */
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            
+            /* Animaciones */
+            --transition-fast: 150ms;
+            --transition-normal: 300ms;
+            --transition-slow: 500ms;
+            --animation-timing: cubic-bezier(0.4, 0, 0.2, 1);
+            
+            /* Bordes */
+            --border-radius-sm: 4px;
+            --border-radius-md: 8px;
+            --border-radius-lg: 12px;
+            
+            /* Sombras */
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.15);
+            --shadow-lg: 0 8px 16px rgba(0,0,0,0.2);
+            
+            /* Variables específicas de modo */
+            --header-bg: #fff5e6;
+            --menu-bg: #ffebcd;
+            --search-bg: #fff;
+            --icon-bg: #ffebcd;
+            --notification-bg: #ffcc80;
+            --carousel-bg: #fffaf0;
+            --current-mode: "Luz Cálida (2700K-3000K)";
+        }
+
+        /* Modo frío (5000K-6500K) */
+        body.cool-mode {
+            --primary-color: #0277bd;
+            --primary-light: #4fc3f7;
+            --primary-dark: #01579b;
+            --secondary-color: #4db6ac;
+            --accent-color: #29b6f6;
+            
+            --text-primary: #263238;
+            --text-secondary: #546e7a;
+            --text-disabled: #90a4ae;
+            --background-light: #f5f7fa;
+            --background-dark: #eceff1;
+            --border-color: #cfd8dc;
+            
+            --header-bg: #e3f2fd;
+            --menu-bg: #e8eaf6;
+            --search-bg: #fff;
+            --icon-bg: #e3f2fd;
+            --notification-bg: #81d4fa;
+            --carousel-bg: #e1f5fe;
+            --current-mode: "Luz Fría (5000K-6500K)";
+        }
+
+        /* Modo para ojos cansados (variante oscura del modo frío) */
+        body.tired-eyes-mode {
+            --primary-color: #2d4059;
+            --primary-light: #4db6ac;
+            --primary-dark: #1a1a2e;
+            --secondary-color: #4cc9f0;
+            --accent-color: #4cc9f0;
+            
+            --text-primary: #e6e6e6;
+            --text-secondary: #b0bec5;
+            --text-disabled: #78909c;
+            --background-light: #1a1a2e;
+            --background-dark: #16213e;
+            --border-color: #2d4059;
+            
+            --header-bg: #16213e;
+            --menu-bg: #0f3460;
+            --search-bg: #2d4059;
+            --icon-bg: #16213e;
+            --notification-bg: #2d4059;
+            --carousel-bg: #0f3460;
+            --current-mode: "Modo Ojos Cansados";
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color var(--transition-slow) ease, 
+                        color var(--transition-slow) ease, 
+                        border-color var(--transition-slow) ease;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-light);
+            color: var(--text-primary);
+            line-height: var(--line-height);
+            font-size: var(--font-size-base);
+            transition: background-color var(--transition-slow) ease;
+        }
+
+        /* ===== UTILIDADES ===== */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--primary-color);
+            color: white;
+            padding: var(--spacing-sm) var(--spacing-md);
+            z-index: 9999;
+            text-decoration: none;
+            border-radius: var(--border-radius-sm);
+            font-weight: bold;
+        }
+
+        .skip-link:focus {
+            top: 0;
+            outline: 3px solid var(--focus-color);
+        }
+
+        /* ===== LAYOUT PRINCIPAL ===== */
+        .main-header, main {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: var(--background-light);
+            padding: 0;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-slow) ease;
+        }
+
+        /* ===== HEADER ===== */
+        .header-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--header-bg);
+        }
+
+        .logo-image {
+            height: 50px;
+            width: auto;
+        }
+
+        /* Controles de navegación */
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg);
+            flex: 1;
+            justify-content: space-between;
+        }
+
+        /* Grupo izquierdo - Categorías + Modo Luz */
+        .nav-left-group {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            gap: 0;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Botón Categorías */
+        .btn-categoria {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all var(--transition-normal);
+            border-radius: 25px 0 0 25px;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-categoria:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        .btn-categoria:focus {
+            outline: 3px solid var(--focus-color);
+            outline-offset: 2px;
+            background-color: var(--primary-color);
+        }
+
+        /* Botón Modo Luz Mejorado */
+        .warm-light-btn {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            color: white;
+            border: none;
+            padding: 10px 20px 10px 15px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all var(--transition-normal);
+            border-radius: 0 25px 25px 0;
+            border-left: 1px solid rgba(255, 255, 255, 0.3);
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .warm-light-btn:hover {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            transform: translateY(-1px);
+        }
+
+        .warm-light-btn:focus {
+            outline: 3px solid var(--focus-color);
+            outline-offset: 2px;
+        }
+
+        .warm-light-btn::after {
+            content: var(--current-mode);
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--accent-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .warm-light-btn:hover::after {
+            opacity: 1;
+            bottom: -40px;
+        }
+
+        .warm-light-icon {
+            font-size: 1.2em;
+        }
+
+        .warm-light-text {
+            font-size: 0.9em;
+        }
+
+        /* Dropdown de categorías */
+        .dropdown-container {
+            position: relative;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: var(--background-light);
+            min-width: 200px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            border-radius: var(--border-radius-md);
+            top: 100%;
+            left: 0;
+            margin-top: var(--spacing-xs);
+            border: 1px solid var(--border-color);
+        }
+
+        .dropdown-container:hover .dropdown-content,
+        .dropdown-content:focus-within {
+            display: block;
+        }
+
+        .dropdown-content li {
+            list-style: none;
+        }
+
+        .dropdown-content a {
+            color: var(--text-primary);
+            padding: var(--spacing-md);
+            text-decoration: none;
+            display: block;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dropdown-content a:hover,
+        .dropdown-content a:focus {
+            background-color: var(--background-dark);
+            color: var(--primary-color);
+        }
+
+        /* Barra de búsqueda en el centro */
+        .search-bar {
+            flex: 0 1 400px;
+            display: flex;
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            overflow: hidden;
+            background: var(--search-bg);
+            transition: border-color var(--transition-normal);
+        }
+
+        .search-bar:focus-within {
+            border-color: var(--primary-color);
+        }
+
+        .search-bar input {
+            flex: 1;
+            border: none;
+            padding: 10px 20px;
+            outline: none;
+            font-size: 1em;
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        .search-bar input::placeholder {
+            color: var(--text-disabled);
+        }
+
+        .search-btn {
+            background: var(--primary-color);
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background-color var(--transition-normal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .search-btn:hover {
+            background-color: var(--primary-light);
+        }
+
+        .search-btn:focus {
+            outline: 3px solid var(--focus-color);
+            outline-offset: -3px;
+        }
+
+        .search-btn img {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Grupo derecho - Solo perfil (sin carrito) */
+        .nav-right-group {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+        }
+
+        .profile-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-icon img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+
+        /* ===== ICON GRID ===== */
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--spacing-lg);
+            padding: var(--spacing-xl) var(--spacing-lg);
+            border-bottom: 3px solid var(--primary-color);
+            background: linear-gradient(to bottom, var(--background-dark), var(--background-light));
+        }
+
+        .icon-item {
+            text-align: center;
+            padding: var(--spacing-lg);
+            border: 2px solid transparent;
+            border-radius: var(--border-radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            background-color: var(--icon-bg);
+            text-decoration: none;
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .icon-item:hover,
+        .icon-item:focus {
+            border-color: var(--primary-color);
+            background-color: var(--background-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            outline: none;
+        }
+
+        .icon-item img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+        }
+
+        /* ===== CONTENIDO PRINCIPAL ===== */
+        .main-content-area {
+            display: flex;
+            padding: var(--spacing-xl);
+            gap: var(--spacing-xl);
+            min-height: 500px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content-area {
+                flex-direction: column;
+            }
+        }
+
+        /* ===== MENÚ LATERAL ===== */
+        .sidebar-menu {
+            width: 280px;
+            flex-shrink: 0;
+            background-color: var(--menu-bg);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border-color);
+            padding: var(--spacing-md);
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar-menu {
+                width: 100%;
+            }
+        }
+
+        .menu-title {
+            font-weight: bold;
+            font-size: 1.3em;
+            padding: var(--spacing-md) var(--spacing-lg);
+            color: var(--text-primary);
+            border-bottom: 3px solid var(--primary-color);
+            margin-bottom: var(--spacing-md);
+            background: var(--background-dark);
+            border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
+        }
+
+        .menu-item {
+            color: #ffffff;
+            padding: var(--spacing-md) var(--spacing-lg);
+            margin-bottom: var(--spacing-xs);
+            cursor: pointer;
+            border-radius: var(--border-radius-md);
+            font-weight: bold;
+            transition: all var(--transition-normal);
+            position: relative;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--primary-color);
+        }
+
+        .menu-item:focus {
+            outline: 3px solid white;
+            outline-offset: -3px;
+            z-index: 1;
+        }
+
+        .menu-item:hover {
+            filter: brightness(1.1);
+            transform: translateX(5px);
+        }
+
+        /* Indicador de submenú */
+        .menu-item[aria-expanded="true"]::before {
+            content: "▼";
+            position: absolute;
+            right: var(--spacing-lg);
+            color: white;
+        }
+
+        .menu-item[aria-expanded="false"]::before {
+            content: "▶";
+            position: absolute;
+            right: var(--spacing-lg);
+            color: white;
+        }
+
+        /* Submenú */
+        .submenu {
+            list-style: none;
+            padding: 0;
+            margin: var(--spacing-sm) 0 0 0;
+            max-height: 0;
+            transition: max-height var(--transition-slow) ease-out;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: var(--border-radius-sm);
+            overflow: hidden;
+        }
+
+        .submenu.open {
+            max-height: 300px;
+            padding: var(--spacing-sm) 0;
+        }
+
+        .submenu li {
+            padding: var(--spacing-sm) var(--spacing-lg);
+            font-weight: normal;
+            color: #fff;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: background-color var(--transition-fast);
+        }
+
+        .submenu li:first-child {
+            border-top: none;
+        }
+
+        .submenu li:hover,
+        .submenu li:focus {
+            background-color: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        /* ===== CARRUSEL 3D ===== */
+        .carousel-area {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+            position: relative;
+            padding: var(--spacing-lg);
+            background-color: var(--carousel-bg);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .carousel-container {
+            width: 100%;
+            height: 350px;
+            position: relative;
+            perspective: 1000px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .carousel {
+            width: 120px;
+            height: 120px;
+            position: absolute;
+            transform-style: preserve-3d;
+            animation: girar 20s infinite linear;
+            transition: transform var(--transition-normal) ease;
+            will-change: transform;
+        }
+
+        @keyframes girar {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        /* Pausar animación al interactuar */
+        .carousel-container:hover .carousel {
+            animation-play-state: paused;
+        }
+
+        /* Reducir movimiento si el usuario lo prefiere */
+        @media (prefers-reduced-motion: reduce) {
+            .carousel {
+                animation: none;
+                transition: none;
+            }
+        }
+
+        .item {
+            display: block;
+            position: absolute;
+            background: #000;
+            width: 120px;
+            height: 150px;
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transition: all var(--transition-normal);
+            backface-visibility: hidden;
+            border: 2px solid var(--border-color);
+        }
+
+        .item:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg), 0 0 20px rgba(139, 0, 0, 0.3);
+        }
+
+        .carousel-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-normal);
+            will-change: transform;
+        }
+
+        /* Video en el carrusel - ACTUALIZADO CON NOMBRE CORRECTO */
+        .carousel-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--border-radius-lg);
+        }
+
+        /* Contenedor para el video */
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* Controles de video personalizados */
+        .video-controls {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 15px;
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 100;
+        }
+
+        .item.f:hover .video-controls {
+            opacity: 1;
+        }
+
+        .video-play, .video-mute {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-play:hover, .video-mute:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Fallback cuando el video no se carga */
+        .video-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--background-dark);
+            color: var(--text-primary);
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Posiciones del carrusel 3D */
+        .a { transform: rotateY(0deg) translateZ(400px); }
+        .b { transform: rotateY(60deg) translateZ(400px); }
+        .c { transform: rotateY(120deg) translateZ(400px); }
+        .d { transform: rotateY(180deg) translateZ(400px); }
+        .e { transform: rotateY(240deg) translateZ(400px); }
+        .f { transform: rotateY(300deg) translateZ(400px); }
+
+        /* Botones del carrusel */
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(139, 0, 0, 0.85);
+            color: white;
+            border: none;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            z-index: 10;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all var(--transition-normal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 60px;
+            min-height: 44px;
+        }
+
+        body.cool-mode .carousel-btn,
+        body.tired-eyes-mode .carousel-btn {
+            background-color: rgba(2, 119, 189, 0.85);
+        }
+
+        .carousel-btn:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .carousel-btn:focus {
+            outline: 3px solid var(--focus-color);
+            outline-offset: 2px;
+            background-color: var(--primary-color);
+        }
+
+        .carousel-btn:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .prev {
+            left: var(--spacing-lg);
+        }
+
+        .next {
+            right: var(--spacing-lg);
+        }
+
+        /* ===== NOTIFICACIONES ===== */
+        .notification-area {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 15px;
+            background-color: var(--notification-bg);
+            border-radius: 5px;
+            text-align: center;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .notification {
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--border-radius-md);
+            background: var(--background-light);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.success {
+            border-left-color: var(--success-color);
+        }
+
+        .notification.error {
+            border-left-color: var(--error-color);
+        }
+
+        .notification.warning {
+            border-left-color: var(--warning-color);
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: var(--text-secondary);
+            margin-left: auto;
+            padding: 0 var(--spacing-xs);
+        }
+
+        .notification-close:hover {
+            color: var(--text-primary);
+        }
+
+        /* ===== INDICADOR DE MODO ===== */
+        .mode-status {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-md);
+            z-index: 1000;
+        }
+
+        /* ===== CONTROL DE VOZ ===== */
+        .voice-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow-md);
+            z-index: 1000;
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-control:hover {
+            background-color: var(--primary-light);
+        }
+
+        .voice-control.active {
+            background-color: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(46, 125, 50, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); }
+        }
+
+        /* ===== FILTROS DE IMAGEN SEGÚN MODO ===== */
+        body.cool-mode img:not(.logo-image) {
+            filter: brightness(1.05) contrast(1.1) saturate(1.1);
+        }
+
+        body.tired-eyes-mode img:not(.logo-image) {
+            filter: brightness(0.9) contrast(1.2) saturate(0.8);
+        }
+
+        /* ===== PIE DE PÁGINA ===== */
+        .main-footer {
+            background-color: var(--primary-dark);
+            color: white;
+            margin-top: var(--spacing-xl);
+            padding-top: var(--spacing-xl);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-xl);
+            padding: 0 var(--spacing-lg) var(--spacing-xl);
+        }
+
+        .footer-section h3,
+        .footer-section h4 {
+            color: var(--secondary-color);
+            margin-bottom: var(--spacing-md);
+            border-bottom: 2px solid rgba(255, 215, 0, 0.3);
+            padding-bottom: var(--spacing-sm);
+        }
+
+        .footer-section p {
+            line-height: 1.8;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .footer-section a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+
+        .footer-section a:hover {
+            color: var(--secondary-color);
+            text-decoration: underline;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .social-icons a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            font-size: 1.2rem;
+            transition: background-color var(--transition-normal);
+        }
+
+        .social-icons a:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-3px);
+        }
+
+        .providers-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+        }
+
+        .provider-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: var(--spacing-sm);
+            border-radius: var(--border-radius-sm);
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding: var(--spacing-md);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            color: #aaa;
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        .footer-bottom a {
+            color: var(--secondary-color);
+        }
+
+        /* Ajustes para los modos de luz en el footer */
+        body.warm-light-mode .main-footer {
+            background-color: #5a0000;
+        }
+
+        body.cool-mode .main-footer {
+            background-color: #01579b;
+        }
+
+        body.tired-eyes-mode .main-footer {
+            background-color: #1a1a2e;
+        }
+
+        /* ===== TRANSCRIPCIÓN DE VIDEO ===== */
+        .video-transcript {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .video-transcript summary {
+            cursor: pointer;
+            padding: 12px;
+            background: var(--background-dark);
+            border-radius: 5px;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .video-transcript div {
+            padding: 20px;
+            background: var(--background-light);
+            border: 1px solid var(--border-color);
+            border-radius: 0 0 5px 5px;
+            margin-top: 5px;
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 768px) {
+            :root {
+                font-size: 14px;
+            }
+            
+            .header-top-bar {
+                flex-direction: column;
+                gap: var(--spacing-md);
+                padding: var(--spacing-md);
+            }
+            
+            .nav-controls {
+                flex-direction: column;
+                width: 100%;
+                gap: var(--spacing-md);
+            }
+            
+            .nav-left-group,
+            .search-bar,
+            .nav-right-group {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .search-bar {
+                order: 3;
+                margin: 10px 0;
+                max-width: 100%;
+            }
+            
+            .nav-right-group {
+                order: 2;
+            }
+            
+            .icon-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: var(--spacing-md);
+                padding: var(--spacing-lg);
+            }
+            
+            .carousel-container {
+                height: 300px;
+            }
+            
+            .item {
+                width: 250px;
+                height: 200px;
+            }
+            
+            .carousel-btn {
+                padding: var(--spacing-sm);
+                min-width: 50px;
+            }
+            
+            .warm-light-btn::after {
+                display: none;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-lg);
+            }
+            
+            .voice-control {
+                bottom: 80px;
+                right: 20px;
+            }
+            
+            .mode-status {
+                bottom: 140px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .icon-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-bar input {
+                width: 100%;
+            }
+            
+            .nav-left-group {
+                flex-direction: column;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            
+            .btn-categoria,
+            .warm-light-btn {
+                border-radius: var(--border-radius-md);
+                width: 100%;
+                margin: 2px 0;
+            }
+            
+            .providers-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== ESTADOS DE DISPOSITIVO ===== */
+        .touch-device .icon-item:hover {
+            transform: none;
+        }
+
+        .touch-device .menu-item:hover {
+            transform: none;
+        }
+
+        .reduced-motion * {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    </style>
+</head>
+<body class="warm-mode">
+    <!-- Skip link para accesibilidad -->
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="main-header">
+        <div class="header-top-bar">
+            <div class="logo">
+                <img src="images/LogoEltesoro.jpg" alt="El Tesoro - Tienda de abarrotes" class="logo-image">
+            </div>
+            
+            <div class="nav-controls">
+                <!-- Grupo izquierdo: Categorías + Modo Luz -->
+                <div class="nav-left-group">
+                    <!-- Botón Categorías -->
+                    <div class="dropdown-container">
+                        <button class="btn-categoria" 
+                                id="categoriasBtn"
+                                aria-expanded="false"
+                                aria-controls="categoriasDropdown">
+                            Categorías
+                        </button>
+                        <ul class="dropdown-content" 
+                            id="categoriasDropdown"
+                            role="menu"
+                            aria-labelledby="categoriasBtn">
+                            <li role="menuitem"><a href="#bebidas">Bebidas</a></li>
+                            <li role="menuitem"><a href="#snacks">Snacks</a></li>
+                            <li role="menuitem"><a href="#dulces">Dulces</a></li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Botón Modo Luz Mejorado -->
+                    <button class="warm-light-btn" 
+                            id="warmLightBtn"
+                            aria-label="Cambiar entre modos de luz: cálida, fría y para ojos cansados"
+                            title="Click para cambiar modo de luz">
+                        <span class="warm-light-icon" aria-hidden="true">🔥</span>
+                        <span class="warm-light-text">Luz Cálida</span>
+                    </button>
+                </div>
+                
+                <!-- Barra de búsqueda EN EL CENTRO -->
+                <form class="search-bar" 
+                      role="search" 
+                      aria-label="Buscar productos en la tienda"
+                      id="search-form">
+                    <label for="search-input" class="sr-only">
+                        Buscar productos
+                    </label>
+                    <input type="search" 
+                           id="search-input"
+                           name="q"
+                           placeholder="Buscar Productos"
+                           aria-describedby="search-help"
+                           required
+                           minlength="2">
+                    <button type="submit" 
+                            class="search-btn"
+                            aria-label="Ejecutar búsqueda">
+                        🔍
+                    </button>
+                    <div id="search-help" class="sr-only">
+                        Escribe al menos 2 caracteres para buscar productos
+                    </div>
+                </form>
+                
+                <!-- Solo icono de perfil (sin carrito) -->
+                <div class="nav-right-group">
+                    <a href="#" class="profile-icon" aria-label="Mi perfil">
+                        <img src="images/usuario.jpg" alt="Perfil de usuario">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <!-- Área de notificaciones -->
+        <div class="notification-area" 
+             role="region" 
+             aria-label="Notificaciones del sistema"
+             aria-live="polite">
+            <p>Bienvenido a El Tesoro. Modo actual: <strong>Luz Cálida</strong> (2700K-3000K)</p>
+        </div>
+
+        <section class="icon-grid" 
+                 role="navigation" 
+                 aria-label="Accesos rápidos">
+            <a href="#mas-vendidos" 
+               class="icon-item" 
+               role="button"
+               aria-label="Ver productos más vendidos">
+                <span>🔥</span>
+                <span>Más Vendidos</span>
+            </a>
+            <a href="#novedades" 
+               class="icon-item" 
+               role="button"
+               aria-label="Ver productos nuevos">
+                <span>🆕</span>
+                <span>Novedades</span>
+            </a>
+            <a href="#entregas" 
+               class="icon-item" 
+               role="button"
+               aria-label="Información de entregas">
+                <span>🚚</span>
+                <span>Entregas</span>
+            </a>
+            <a href="#contacto" 
+               class="icon-item" 
+               role="button"
+               aria-label="Contactar con la tienda">
+                <span>📞</span>
+                <span>Contacto</span>
+            </a>
+        </section>
+
+        <section class="main-content-area">
+            
+            <!-- Menú lateral accesible -->
+            <aside class="sidebar-menu" 
+                   role="navigation" 
+                   aria-label="Menú de categorías de productos">
+                <div class="menu-title" role="heading" aria-level="2">
+                    CATEGORÍAS
+                </div>
+                
+                <div class="menu-item" 
+                     data-category="bebidas"
+                     role="button"
+                     aria-expanded="false"
+                     aria-controls="submenu-bebidas">
+                    Bebidas
+                    <ul class="submenu" 
+                        id="submenu-bebidas"
+                        role="menu">
+                        <li role="menuitem" tabindex="0">Cervezas</li>
+                        <li role="menuitem" tabindex="0">Tequilas</li>
+                        <li role="menuitem" tabindex="0">Refrescos</li>
+                        <li role="menuitem" tabindex="0">Aguas</li>
+                    </ul>
+                </div>
+                
+                <div class="menu-item" 
+                     data-category="snacks"
+                     role="button"
+                     aria-expanded="false"
+                     aria-controls="submenu-snacks">
+                    Snacks y Botanas
+                    <ul class="submenu" 
+                        id="submenu-snacks"
+                        role="menu">
+                        <li role="menuitem" tabindex="0">Papas fritas</li>
+                        <li role="menuitem" tabindex="0">Galletas</li>
+                        <li role="menuitem" tabindex="0">Frutos secos</li>
+                    </ul>
+                </div>
+                
+                <div class="menu-item" 
+                     data-category="lacteos"
+                     role="button"
+                     aria-expanded="false"
+                     aria-controls="submenu-lacteos">
+                    Lácteos y Quesos
+                    <ul class="submenu" 
+                        id="submenu-lacteos"
+                        role="menu">
+                        <li role="menuitem" tabindex="0">Leche</li>
+                        <li role="menuitem" tabindex="0">Yogurt</li>
+                        <li role="menuitem" tabindex="0">Queso Oaxaca</li>
+                    </ul>
+                </div>
+                
+                <div class="menu-item" 
+                     data-category="dulces"
+                     role="button"
+                     aria-expanded="false"
+                     aria-controls="submenu-dulces">
+                    Dulces y Postres
+                    <ul class="submenu" 
+                        id="submenu-dulces"
+                        role="menu">
+                        <li role="menuitem" tabindex="0">Chocolates</li>
+                        <li role="menuitem" tabindex="0">Gomitas</li>
+                        <li role="menuitem" tabindex="0">Pasteles</li>
+                    </ul>
+                </div>
+            </aside>
+            
+            <!-- Carrusel 3D con video y accesibilidad -->
+            <div class="carousel-area">
+                <div class="carousel-container" 
+                     role="region" 
+                     aria-label="Carrusel de productos destacados"
+                     aria-describedby="carousel-instructions">
+                    
+                    <p id="carousel-instructions" class="sr-only">
+                        Carrusel de productos. Use las teclas flecha izquierda y derecha para navegar.
+                        Pase el mouse sobre el carrusel para pausar la rotación automática.
+                    </p>
+                    
+                    <div class="carousel" 
+                         aria-live="polite"
+                         aria-atomic="true">
+                        <div class="item a" 
+                             role="tabpanel"
+                             aria-label="Producto 1 de 6: Coca-Cola">
+                            <img src="images/don_julio.jpg" 
+                                 alt="Botella de Coca-Cola 600ml"
+                                 class="carousel-image"
+                                 loading="lazy">
+                        </div>
+                        <div class="item b" 
+                             role="tabpanel"
+                             aria-label="Producto 2 de 6: Modelo Especial">
+                            <img src="images/modelo1.jpg" 
+                                 alt="Lata de cerveza Modelo Especial 355ml"
+                                 class="carousel-image"
+                                 loading="lazy">
+                        </div>
+                        <div class="item c" 
+                             role="tabpanel"
+                             aria-label="Producto 3 de 6: Buchanan's Whisky">
+                            <img src="images/jackda.jpg" 
+                                 alt="Botella de whisky Buchanan's 750ml"
+                                 class="carousel-image"
+                                 loading="lazy">
+                        </div>
+                        <div class="item d" 
+                             role="tabpanel"
+                             aria-label="Producto 4 de 6: José Cuervo">
+                            <img src="images/R1.jpg" 
+                                 alt="Botella de tequila José Cuervo Tradicional 750ml"
+                                 class="carousel-image"
+                                 loading="lazy">
+                        </div>
+                        <div class="item e" 
+                             role="tabpanel"
+                             aria-label="Producto 5 de 6: Topo Chico">
+                            <img src="images/topo2.jpg" 
+                                 alt="Botella de agua mineral Topo Chico 500ml"
+                                 class="carousel-image"
+                                 loading="lazy">
+                        </div>
+                        <div class="item f" 
+                             role="tabpanel"
+                             aria-label="Video animación promocional de El Tesoro">
+                            <div class="video-container">
+                                <video class="carousel-video"
+                                       id="tesoroVideo"
+                                       autoplay 
+                                       muted 
+                                       loop 
+                                       playsinline
+                                       preload="metadata"
+                                       aria-label="Video animación promocional de El Tesoro">
+                                    <source src="videos/tesoroanimacion.webm" type="video/webm">
+                                    <!-- Fallback para navegadores antiguos -->
+                                    <source src="videos/tesoroanimacion.mp4" type="video/mp4">
+                                    <p>Tu navegador no soporta el formato de video. 
+                                       <a href="videos/tesoroanimacion.webm">Descarga el video aquí</a>.</p>
+                                </video>
+                                <div class="video-controls">
+                                    <button class="video-play" 
+                                            aria-label="Reproducir video"
+                                            title="Reproducir">
+                                        ▶
+                                    </button>
+                                    <button class="video-mute" 
+                                            aria-label="Silenciar video"
+                                            title="Silenciar">
+                                        🔊
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Controles del carrusel -->
+                    <button class="prev carousel-btn" 
+                            aria-label="Ver producto anterior">
+                        ← Prev
+                    </button>
+                    <button class="next carousel-btn" 
+                            aria-label="Ver siguiente producto">
+                        Next →
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Área de transcripción para video -->
+        <details class="video-transcript">
+            <summary>📄 Ver transcripción del video promocional (accesibilidad)</summary>
+            <div>
+                <h3>Transcripción del video animación "tesoroanimacion":</h3>
+                <p>Animación promocional de El Tesoro Tienda de Abarrotes:</p>
+                <ul>
+                    <li>Logo de El Tesoro apareciendo con efecto de brillo</li>
+                    <li>Rotación de productos destacados: bebidas, snacks, lácteos</li>
+                    <li>Eslogan: "Calidad y tradición en cada producto"</li>
+                    <li>Animación de descuentos y promociones especiales</li>
+                    <li>Información de entrega a domicilio y servicio al cliente</li>
+                    <li>Redes sociales y contacto animados</li>
+                </ul>
+                <p><em>Duración: 15 segundos. Música de fondo alegre y moderna.</em></p>
+            </div>
+        </details>
+        
+        <!-- Pie de página completo -->
+        <footer class="main-footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-store"></i> El Tesoro</h3>
+                    <p>Tu tienda de abarrotes de confianza desde 1995. Calidad, tradición y servicio en cada producto.</p>
+                    <p><strong>Horario de atención:</strong><br>
+                    Lunes a Viernes: 8:00 AM - 10:00 PM<br>
+                    Sábados: 8:00 AM - 11:00 PM<br>
+                    Domingos: 9:00 AM - 9:00 PM</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4><i class="fas fa-map-marker-alt"></i> Contacto</h4>
+                    <ul>
+                        <li><i class="fas fa-home"></i> Av. Principal #123, Centro, Ciudad</li>
+                        <li><i class="fas fa-phone"></i> Tel: (555) 123-4567</li>
+                        <li><i class="fas fa-mobile-alt"></i> Cel: (555) 987-6543</li>
+                        <li><i class="fas fa-envelope"></i> Email: contacto@eltesoro.com</li>
+                        <li><i class="fas fa-truck"></i> Delivery: (555) 765-4321</li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4><i class="fas fa-link"></i> Enlaces Rápidos</h4>
+                    <ul>
+                        <li><a href="#terminos"><i class="fas fa-file-contract"></i> Términos y Condiciones</a></li>
+                        <li><a href="#privacidad"><i class="fas fa-user-shield"></i> Política de Privacidad</a></li>
+                        <li><a href="#envios"><i class="fas fa-shipping-fast"></i> Política de Envíos</a></li>
+                        <li><a href="#devoluciones"><i class="fas fa-undo-alt"></i> Devoluciones y Garantías</a></li>
+                        <li><a href="#preguntas"><i class="fas fa-question-circle"></i> Preguntas Frecuentes</a></li>
+                        <li><a href="#trabaja"><i class="fas fa-briefcase"></i> Trabaja con Nosotros</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4><i class="fas fa-share-alt"></i> Redes Sociales</h4>
+                    <div class="social-icons">
+                        <a href="https://facebook.com/eltesoro" aria-label="Facebook" target="_blank"><i class="fab fa-facebook"></i></a>
+                        <a href="https://instagram.com/eltesoro" aria-label="Instagram" target="_blank"><i class="fab fa-instagram"></i></a>
+                        <a href="https://twitter.com/eltesoro" aria-label="Twitter" target="_blank"><i class="fab fa-twitter"></i></a>
+                        <a href="https://wa.me/15551234567" aria-label="WhatsApp" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                        <a href="https://youtube.com/eltesoro" aria-label="YouTube" target="_blank"><i class="fab fa-youtube"></i></a>
+                    </div>
+                    
+                    <h4><i class="fas fa-industry"></i> Proveedores Destacados</h4>
+                    <div class="providers-grid">
+                        <div class="provider-item">Coca-Cola</div>
+                        <div class="provider-item">Modelo</div>
+                        <div class="provider-item">Bimbo</div>
+                        <div class="provider-item">Lala</div>
+                        <div class="provider-item">Sabritas</div>
+                        <div class="provider-item">Marinela</div>
+                        <div class="provider-item">Gamesa</div>
+                        <div class="provider-item">Jumex</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2023 El Tesoro - Tienda de Abarrotes. Todos los derechos reservados. | 
+                   <a href="#mapa">Mapa del Sitio</a> | 
+                   <a href="#accesibilidad">Declaración de Accesibilidad</a> | 
+                   <a href="#cookies">Política de Cookies</a>
+                </p>
+                <p><i class="fas fa-heart" style="color: #ff6b6b;"></i> Hecho con pasión para nuestra comunidad</p>
+            </div>
+        </footer>
+        
+        <!-- Indicador del modo actual -->
+        <div class="mode-status" id="modeStatus">
+            Modo: Luz Cálida (2700K-3000K)
+        </div>
+        
+        <!-- Control de voz -->
+        <div class="voice-control" id="voiceControl" aria-label="Activar/desactivar asistente de voz">
+            <i class="fas fa-microphone"></i>
+        </div>
+        
+    </main>
+
+    <script>
+        // ===== CONFIGURACIÓN GLOBAL =====
+        const CONFIG = {
+            carouselSpeed: 20,
+            voiceEnabled: true,
+            voiceRate: 1.0,
+            voicePitch: 1.0,
+            voiceVolume: 1.0
+        };
+
+        // ===== SISTEMA DE ASISTENTE DE VOZ =====
+        class VoiceAssistant {
+            constructor() {
+                this.synth = window.speechSynthesis;
+                this.isSpeaking = false;
+                this.isEnabled = false;
+                this.voices = [];
+                this.selectedVoice = null;
+                this.currentUtterance = null;
+                
+                this.init();
+            }
+            
+            init() {
+                if (!this.synth) {
+                    console.warn('La síntesis de voz no está soportada en este navegador.');
+                    return;
+                }
+                
+                this.loadVoices();
+                this.setupEventListeners();
+                
+                // Cargar preferencia guardada
+                const savedVoicePref = localStorage.getItem('voiceAssistantEnabled');
+                if (savedVoicePref === 'true') {
+                    this.enable();
+                }
+            }
+            
+            loadVoices() {
+                this.voices = this.synth.getVoices();
+                // Buscar voces en español
+                const spanishVoices = this.voices.filter(voice => 
+                    voice.lang.startsWith('es') || voice.lang.includes('es-')
+                );
+                this.selectedVoice = spanishVoices.length > 0 ? spanishVoices[0] : this.voices[0];
+                
+                // Escuchar cuando las voces cambien
+                this.synth.onvoiceschanged = () => {
+                    this.voices = this.synth.getVoices();
+                    const newSpanishVoices = this.voices.filter(voice => 
+                        voice.lang.startsWith('es') || voice.lang.includes('es-')
+                    );
+                    this.selectedVoice = newSpanishVoices.length > 0 ? newSpanishVoices[0] : this.voices[0];
+                };
+            }
+            
+            setupEventListeners() {
+                // Escuchar eventos de hover/focus en elementos importantes
+                const elements = [
+                    '.icon-item', '.menu-item', '.btn-categoria', 
+                    '.warm-light-btn', '.search-bar input', '.profile-icon',
+                    '.carousel-btn', '.item'
+                ];
+                
+                elements.forEach(selector => {
+                    document.querySelectorAll(selector).forEach(element => {
+                        element.addEventListener('mouseenter', (e) => {
+                            if (this.isEnabled) {
+                                this.speakElement(element);
+                            }
+                        });
+                        
+                        element.addEventListener('focus', (e) => {
+                            if (this.isEnabled) {
+                                this.speakElement(element);
+                            }
+                        });
+                    });
+                });
+                
+                // Escuchar clics en elementos importantes
+                document.addEventListener('click', (e) => {
+                    if (this.isEnabled && e.target.closest('[aria-label]')) {
+                        const element = e.target.closest('[aria-label]');
+                        setTimeout(() => this.speakElement(element), 100);
+                    }
+                });
+            }
+            
+            speakElement(element) {
+                // Cancelar cualquier habla en curso
+                this.cancel();
+                
+                let text = '';
+                
+                // Obtener texto según el elemento
+                if (element.hasAttribute('aria-label')) {
+                    text = element.getAttribute('aria-label');
+                } else if (element.hasAttribute('alt')) {
+                    text = element.getAttribute('alt');
+                } else if (element.textContent && element.textContent.trim()) {
+                    text = element.textContent.trim();
+                } else if (element.hasAttribute('title')) {
+                    text = element.getAttribute('title');
+                } else if (element.placeholder) {
+                    text = `Campo para ${element.placeholder}`;
+                }
+                
+                // Limpiar texto
+                text = text.replace(/\s+/g, ' ').trim();
+                
+                if (text) {
+                    this.speak(text);
+                }
+            }
+            
+            speak(text) {
+                if (!this.isEnabled || !this.synth || !text) return;
+                
+                this.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                
+                // Configurar voz
+                if (this.selectedVoice) {
+                    utterance.voice = this.selectedVoice;
+                }
+                
+                // Configurar propiedades
+                utterance.rate = CONFIG.voiceRate;
+                utterance.pitch = CONFIG.voicePitch;
+                utterance.volume = CONFIG.voiceVolume;
+                utterance.lang = 'es-ES';
+                
+                // Eventos
+                utterance.onstart = () => {
+                    this.isSpeaking = true;
+                    this.updateVoiceControlUI();
+                };
+                
+                utterance.onend = () => {
+                    this.isSpeaking = false;
+                    this.currentUtterance = null;
+                    this.updateVoiceControlUI();
+                };
+                
+                utterance.onerror = (event) => {
+                    console.error('Error en síntesis de voz:', event);
+                    this.isSpeaking = false;
+                    this.currentUtterance = null;
+                    this.updateVoiceControlUI();
+                };
+                
+                this.currentUtterance = utterance;
+                this.synth.speak(utterance);
+            }
+            
+            cancel() {
+                if (this.synth && this.isSpeaking) {
+                    this.synth.cancel();
+                    this.isSpeaking = false;
+                    this.currentUtterance = null;
+                    this.updateVoiceControlUI();
+                }
+            }
+            
+            enable() {
+                this.isEnabled = true;
+                localStorage.setItem('voiceAssistantEnabled', 'true');
+                this.updateVoiceControlUI();
+                this.speak('Asistente de voz activado');
+            }
+            
+            disable() {
+                this.cancel();
+                this.isEnabled = false;
+                localStorage.setItem('voiceAssistantEnabled', 'false');
+                this.updateVoiceControlUI();
+            }
+            
+            toggle() {
+                if (this.isEnabled) {
+                    this.disable();
+                } else {
+                    this.enable();
+                }
+            }
+            
+            updateVoiceControlUI() {
+                const voiceControl = document.getElementById('voiceControl');
+                if (voiceControl) {
+                    if (this.isEnabled) {
+                        voiceControl.classList.add('active');
+                        voiceControl.setAttribute('aria-label', 'Desactivar asistente de voz');
+                        voiceControl.title = 'Asistente de voz activado (Click para desactivar)';
+                    } else {
+                        voiceControl.classList.remove('active');
+                        voiceControl.setAttribute('aria-label', 'Activar asistente de voz');
+                        voiceControl.title = 'Asistente de voz desactivado (Click para activar)';
+                    }
+                    
+                    if (this.isSpeaking) {
+                        voiceControl.innerHTML = '<i class="fas fa-volume-up"></i>';
+                    } else {
+                        voiceControl.innerHTML = '<i class="fas fa-microphone"></i>';
+                    }
+                }
+            }
+            
+            // Hablar textos importantes de la página
+            speakWelcome() {
+                if (this.isEnabled) {
+                    const mode = window.lightModeSystem ? window.lightModeSystem.modeNames[window.lightModeSystem.modes[window.lightModeSystem.currentModeIndex]] : 'Luz Cálida';
+                    this.speak(`Bienvenido a El Tesoro Tienda de Abarrotes. Modo actual: ${mode}. Use el tabulador para navegar.`);
+                }
+            }
+        }
+
+        // ===== CONTROLADOR DE VIDEO =====
+        class VideoController {
+            constructor() {
+                this.video = document.getElementById('tesoroVideo');
+                this.playBtn = document.querySelector('.video-play');
+                this.muteBtn = document.querySelector('.video-mute');
+                
+                this.init();
+            }
+            
+            init() {
+                if (this.video) {
+                    // Configurar controles
+                    if (this.playBtn) {
+                        this.playBtn.addEventListener('click', () => this.togglePlay());
+                    }
+                    
+                    if (this.muteBtn) {
+                        this.muteBtn.addEventListener('click', () => this.toggleMute());
+                    }
+                    
+                    // Actualizar estado del botón de mute
+                    this.updateMuteButton();
+                    
+                    // Pausar cuando no está visible
+                    this.setupVisibilityObserver();
+                }
+            }
+            
+            togglePlay() {
+                if (this.video.paused) {
+                    this.video.play();
+                    this.playBtn.innerHTML = '⏸';
+                    this.playBtn.setAttribute('aria-label', 'Pausar video');
+                } else {
+                    this.video.pause();
+                    this.playBtn.innerHTML = '▶';
+                    this.playBtn.setAttribute('aria-label', 'Reproducir video');
+                }
+            }
+            
+            toggleMute() {
+                this.video.muted = !this.video.muted;
+                this.updateMuteButton();
+            }
+            
+            updateMuteButton() {
+                if (this.muteBtn) {
+                    if (this.video.muted) {
+                        this.muteBtn.innerHTML = '🔇';
+                        this.muteBtn.setAttribute('aria-label', 'Activar sonido');
+                    } else {
+                        this.muteBtn.innerHTML = '🔊';
+                        this.muteBtn.setAttribute('aria-label', 'Silenciar video');
+                    }
+                }
+            }
+            
+            setupVisibilityObserver() {
+                // Pausar video cuando no está visible
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (!entry.isIntersecting && !this.video.paused) {
+                            this.video.pause();
+                            if (this.playBtn) {
+                                this.playBtn.innerHTML = '▶';
+                            }
+                        }
+                    });
+                }, { threshold: 0.5 });
+                
+                const videoItem = document.querySelector('.item.f');
+                if (videoItem) {
+                    observer.observe(videoItem);
+                }
+            }
+        }
+
+        // ===== SISTEMA DE MODOS DE LUZ =====
+        class LightModeSystem {
+            constructor() {
+                this.modes = ['warm', 'cool', 'tired-eyes'];
+                this.currentModeIndex = 0;
+                this.modeNames = {
+                    'warm': 'Luz Cálida',
+                    'cool': 'Luz Fría',
+                    'tired-eyes': 'Ojos Cansados'
+                };
+                this.modeDescriptions = {
+                    'warm': 'Modo: Luz Cálida (2700K-3000K) - Ambientes acogedores',
+                    'cool': 'Modo: Luz Fría (5000K-6500K) - Mejora la concentración',
+                    'tired-eyes': 'Modo: Ojos Cansados - Protección ocular (tonos oscuros)'
+                };
+                
+                this.btn = document.getElementById('warmLightBtn');
+                this.indicator = null;
+                this.eyeRestTimer = null;
+                this.sessionStartTime = Date.now();
+                
+                this.init();
+            }
+            
+            init() {
+                // Cargar preferencia guardada
+                const savedMode = localStorage.getItem('lightMode');
+                if (savedMode && this.modes.includes(savedMode)) {
+                    this.currentModeIndex = this.modes.indexOf(savedMode);
+                }
+                
+                this.applyMode(this.modes[this.currentModeIndex]);
+                this.setupEventListeners();
+                this.setupCarousel();
+                this.setupMenu();
+                this.setupEyeRestTimer();
+                this.checkSystemPreferences();
+            }
+            
+            setupEventListeners() {
+                if (this.btn) {
+                    this.btn.addEventListener('click', () => this.toggleMode());
+                    
+                    // Atajo de teclado: Alt+L
+                    document.addEventListener('keydown', (e) => {
+                        if (e.altKey && e.key === 'l') {
+                            e.preventDefault();
+                            this.toggleMode();
+                        }
+                    });
+                }
+            }
+            
+            toggleMode() {
+                this.currentModeIndex = (this.currentModeIndex + 1) % this.modes.length;
+                const newMode = this.modes[this.currentModeIndex];
+                this.applyMode(newMode);
+                
+                // Guardar preferencia
+                localStorage.setItem('lightMode', newMode);
+                
+                // Mostrar notificación de cambio
+                this.showModeNotification();
+                
+                // Anunciar cambio por voz
+                if (window.voiceAssistant && window.voiceAssistant.isEnabled) {
+                    window.voiceAssistant.speak(`Modo cambiado a ${this.modeNames[newMode]}`);
+                }
+            }
+            
+            applyMode(mode) {
+                // Remover todas las clases de modo
+                document.body.classList.remove('warm-mode', 'cool-mode', 'tired-eyes-mode');
+                
+                // Añadir clase del modo actual
+                document.body.classList.add(mode === 'warm' ? 'warm-mode' : 
+                                           mode === 'cool' ? 'cool-mode' : 'tired-eyes-mode');
+                
+                // Actualizar texto del botón
+                const buttonText = this.btn.querySelector('.warm-light-text');
+                buttonText.textContent = this.modeNames[mode];
+                
+                // Actualizar icono del botón
+                const buttonIcon = this.btn.querySelector('.warm-light-icon');
+                buttonIcon.textContent = mode === 'warm' ? '🔥' : 
+                                         mode === 'cool' ? '❄️' : '😴';
+                
+                // Actualizar indicador de modo
+                const modeStatus = document.getElementById('modeStatus');
+                modeStatus.textContent = this.modeDescriptions[mode];
+                
+                // Actualizar notificación de bienvenida
+                const notification = document.querySelector('.notification-area p');
+                notification.innerHTML = `Bienvenido a El Tesoro. Modo actual: <strong>${this.modeNames[mode]}</strong>`;
+            }
+            
+            showModeNotification() {
+                const modeName = this.modeNames[this.modes[this.currentModeIndex]];
+                const modeDesc = this.modeDescriptions[this.modes[this.currentModeIndex]];
+                
+                // Crear notificación temporal
+                const notification = document.createElement('div');
+                notification.className = 'notification success';
+                notification.style.position = 'fixed';
+                notification.style.top = '20px';
+                notification.style.right = '20px';
+                notification.style.zIndex = '10000';
+                notification.style.maxWidth = '300px';
+                notification.style.animation = 'slideIn 0.5s, fadeOut 0.5s 2.5s';
+                notification.innerHTML = `
+                    <span class="notification-icon" aria-hidden="true">💡</span>
+                    <span class="notification-text">
+                        Modo cambiado a: <strong>${modeName}</strong><br>
+                        <small>${modeDesc}</small>
+                    </span>
+                    <button class="notification-close" aria-label="Cerrar notificación">×</button>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Botón para cerrar
+                notification.querySelector('.notification-close').addEventListener('click', () => {
+                    notification.remove();
+                });
+                
+                // Auto-remover después de 3 segundos
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+            
+            setupCarousel() {
+                const items = document.querySelectorAll('.carousel .item');
+                const prevBtn = document.querySelector('.prev');
+                const nextBtn = document.querySelector('.next');
+                let currentIndex = 0;
+                
+                function showItem(index) {
+                    items.forEach(item => item.classList.remove('active'));
+                    items[index].classList.add('active');
+                    currentIndex = index;
+                }
+                
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', () => {
+                        let newIndex = currentIndex - 1;
+                        if (newIndex < 0) newIndex = items.length - 1;
+                        showItem(newIndex);
+                    });
+                }
+                
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', () => {
+                        let newIndex = currentIndex + 1;
+                        if (newIndex >= items.length) newIndex = 0;
+                        showItem(newIndex);
+                    });
+                }
+                
+                // Auto-rotación cada 5 segundos
+                setInterval(() => {
+                    let newIndex = currentIndex + 1;
+                    if (newIndex >= items.length) newIndex = 0;
+                    showItem(newIndex);
+                }, 5000);
+            }
+            
+            setupMenu() {
+                const menuItems = document.querySelectorAll('.menu-item');
+                
+                menuItems.forEach(item => {
+                    item.addEventListener('click', () => {
+                        // Toggle active class
+                        const isActive = item.classList.contains('active');
+                        menuItems.forEach(i => i.classList.remove('active'));
+                        
+                        if (!isActive) {
+                            item.classList.add('active');
+                            const submenu = item.querySelector('.submenu');
+                            if (submenu) submenu.classList.add('open');
+                            
+                            // Anunciar por voz
+                            if (window.voiceAssistant && window.voiceAssistant.isEnabled) {
+                                const categoryName = item.textContent.split('\n')[0].trim();
+                                window.voiceAssistant.speak(`Categoría ${categoryName} seleccionada`);
+                            }
+                        }
+                    });
+                });
+            }
+            
+            setupEyeRestTimer() {
+                // Temporizador para sugerir descansos visuales (cada 20 minutos)
+                this.eyeRestTimer = setInterval(() => {
+                    if (this.modes[this.currentModeIndex] === 'tired-eyes') {
+                        this.showEyeRestReminder();
+                    }
+                }, 20 * 60 * 1000); // 20 minutos
+            }
+            
+            showEyeRestReminder() {
+                // Notificación para descanso visual
+                const reminder = document.createElement('div');
+                reminder.className = 'notification warning';
+                reminder.innerHTML = `
+                    <span class="notification-icon" aria-hidden="true">👁️</span>
+                    <span class="notification-text">
+                        <strong>Descanso visual recomendado:</strong> 
+                        Llevas 20 minutos en modo ojos cansados. 
+                        Descansa tus ojos por 20 segundos.
+                    </span>
+                    <button class="notification-close" aria-label="Cerrar notificación">×</button>
+                `;
+                
+                const notificationArea = document.querySelector('.notification-area');
+                if (notificationArea) {
+                    notificationArea.appendChild(reminder);
+                    
+                    setTimeout(() => {
+                        reminder.remove();
+                    }, 5000);
+                    
+                    reminder.querySelector('.notification-close').addEventListener('click', () => {
+                        reminder.remove();
+                    });
+                }
+            }
+            
+            checkSystemPreferences() {
+                // Verificar si el usuario prefiere modo oscuro en el sistema
+                const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+                const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+                
+                // Si el sistema está en modo oscuro, sugerir modo ojos cansados
+                if (prefersDarkScheme.matches && this.modes[this.currentModeIndex] === 'warm') {
+                    this.suggestDarkMode();
+                }
+                
+                // Si el usuario prefiere movimiento reducido
+                if (prefersReducedMotion.matches) {
+                    this.reduceAnimations();
+                }
+                
+                // Escuchar cambios en las preferencias
+                prefersDarkScheme.addEventListener('change', (e) => {
+                    if (e.matches) {
+                        this.suggestDarkMode();
+                    }
+                });
+            }
+            
+            suggestDarkMode() {
+                // Sugerir modo ojos cansados si el sistema está en modo oscuro
+                const suggestion = document.createElement('div');
+                suggestion.className = 'notification info';
+                suggestion.innerHTML = `
+                    <span class="notification-icon" aria-hidden="true">🌙</span>
+                    <span class="notification-text">
+                        <strong>Sugerencia:</strong> Tu sistema está en modo oscuro. 
+                        ¿Quieres activar el modo para ojos cansados?
+                    </span>
+                    <button class="mode-suggestion-btn" style="margin-left:10px;background:var(--accent-color);color:white;border:none;padding:5px 10px;border-radius:3px;cursor:pointer;">
+                        Activar
+                    </button>
+                    <button class="notification-close" aria-label="Cerrar notificación">×</button>
+                `;
+                
+                const notificationArea = document.querySelector('.notification-area');
+                if (notificationArea) {
+                    notificationArea.appendChild(suggestion);
+                    
+                    suggestion.querySelector('.mode-suggestion-btn').addEventListener('click', () => {
+                        this.currentModeIndex = this.modes.indexOf('tired-eyes');
+                        this.applyMode('tired-eyes');
+                        localStorage.setItem('lightMode', 'tired-eyes');
+                        suggestion.remove();
+                    });
+                    
+                    suggestion.querySelector('.notification-close').addEventListener('click', () => {
+                        suggestion.remove();
+                    });
+                    
+                    setTimeout(() => {
+                        suggestion.remove();
+                    }, 10000);
+                }
+            }
+            
+            reduceAnimations() {
+                // Reducir animaciones si el usuario lo prefiere
+                document.body.classList.add('reduced-motion');
+            }
+        }
+
+        // ===== DROPDOWN DE CATEGORÍAS =====
+        class CategoriesDropdown {
+            constructor() {
+                this.btn = document.getElementById('categoriasBtn');
+                this.dropdown = document.getElementById('categoriasDropdown');
+                this.init();
+            }
+            
+            init() {
+                if (this.btn && this.dropdown) {
+                    this.btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.toggle();
+                    });
+                    
+                    // Cerrar al hacer clic fuera
+                    document.addEventListener('click', () => {
+                        this.close();
+                    });
+                    
+                    // Prevenir que el clic en el dropdown lo cierre
+                    this.dropdown.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                    });
+                    
+                    // Cerrar con Escape
+                    document.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape' && this.isOpen()) {
+                            this.close();
+                        }
+                    });
+                }
+            }
+            
+            toggle() {
+                if (this.isOpen()) {
+                    this.close();
+                } else {
+                    this.open();
+                }
+            }
+            
+            open() {
+                if (this.dropdown) {
+                    this.dropdown.style.display = 'block';
+                    this.btn.setAttribute('aria-expanded', 'true');
+                }
+            }
+            
+            close() {
+                if (this.dropdown) {
+                    this.dropdown.style.display = 'none';
+                    this.btn.setAttribute('aria-expanded', 'false');
+                }
+            }
+            
+            isOpen() {
+                return this.dropdown && this.dropdown.style.display === 'block';
+            }
+        }
+
+        // ===== BARRA DE BÚSQUEDA =====
+        class SearchBar {
+            constructor() {
+                this.form = document.getElementById('search-form');
+                this.input = document.getElementById('search-input');
+                this.init();
+            }
+            
+            init() {
+                if (this.form) {
+                    this.form.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        this.handleSearch();
+                    });
+                    
+                    // Búsqueda en tiempo real (debounced)
+                    if (this.input) {
+                        this.input.addEventListener('input', this.debounce(() => {
+                            this.handleRealTimeSearch();
+                        }, 300));
+                    }
+                }
+            }
+            
+            handleSearch() {
+                const query = this.input?.value.trim();
+                if (query && query.length >= 2) {
+                    console.log('Buscando:', query);
+                    this.showSearchResults(query);
+                    
+                    // Anunciar por voz
+                    if (window.voiceAssistant && window.voiceAssistant.isEnabled) {
+                        window.voiceAssistant.speak(`Buscando productos: ${query}`);
+                    }
+                } else {
+                    this.showError('Por favor, escribe al menos 2 caracteres');
+                }
+            }
+            
+            handleRealTimeSearch() {
+                const query = this.input?.value.trim();
+                if (query && query.length >= 3) {
+                    console.log('Búsqueda en tiempo real:', query);
+                }
+            }
+            
+            showSearchResults(query) {
+                const notification = document.createElement('div');
+                notification.className = 'notification info';
+                notification.innerHTML = `
+                    <span class="notification-icon" aria-hidden="true">🔍</span>
+                    <span class="notification-text">
+                        Buscando: "<strong>${this.escapeHtml(query)}</strong>"
+                    </span>
+                    <button class="notification-close" aria-label="Cerrar notificación">×</button>
+                `;
+                
+                const notificationArea = document.querySelector('.notification-area');
+                if (notificationArea) {
+                    notificationArea.appendChild(notification);
+                    
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 3000);
+                    
+                    notification.querySelector('.notification-close').addEventListener('click', () => {
+                        notification.remove();
+                    });
+                }
+            }
+            
+            showError(message) {
+                const error = document.createElement('div');
+                error.className = 'notification error';
+                error.innerHTML = `
+                    <span class="notification-icon" aria-hidden="true">⚠️</span>
+                    <span class="notification-text">${message}</span>
+                    <button class="notification-close" aria-label="Cerrar notificación">×</button>
+                `;
+                
+                const notificationArea = document.querySelector('.notification-area');
+                if (notificationArea) {
+                    notificationArea.appendChild(error);
+                    
+                    setTimeout(() => {
+                        error.remove();
+                    }, 3000);
+                    
+                    error.querySelector('.notification-close').addEventListener('click', () => {
+                        error.remove();
+                    });
+                }
+            }
+            
+            debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // ===== INICIALIZACIÓN PRINCIPAL =====
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Inicializando sistema El Tesoro...');
+            
+            // Inicializar asistente de voz
+            window.voiceAssistant = new VoiceAssistant();
+            
+            // Inicializar sistema de modos de luz
+            window.lightModeSystem = new LightModeSystem();
+            
+            // Inicializar controlador de video
+            window.videoController = new VideoController();
+            
+            // Inicializar dropdown de categorías
+            new CategoriesDropdown();
+            
+            // Inicializar barra de búsqueda
+            new SearchBar();
+            
+            // Configurar control de voz
+            const voiceControl = document.getElementById('voiceControl');
+            if (voiceControl) {
+                voiceControl.addEventListener('click', () => {
+                    window.voiceAssistant.toggle();
+                });
+                
+                // Atajo de teclado para voz: Alt+V
+                document.addEventListener('keydown', (e) => {
+                    if (e.altKey && e.key === 'v') {
+                        e.preventDefault();
+                        window.voiceAssistant.toggle();
+                    }
+                });
+            }
+            
+            // Configurar notificación de carga completa
+            const loadNotification = document.createElement('div');
+            loadNotification.className = 'notification success';
+            loadNotification.innerHTML = `
+                <span class="notification-icon" aria-hidden="true">✅</span>
+                <span class="notification-text">Sistema El Tesoro cargado correctamente</span>
+                <button class="notification-close" aria-label="Cerrar notificación">×</button>
+            `;
+            
+            const notificationArea = document.querySelector('.notification-area');
+            if (notificationArea) {
+                notificationArea.appendChild(loadNotification);
+                
+                setTimeout(() => {
+                    loadNotification.remove();
+                }, 2000);
+                
+                loadNotification.querySelector('.notification-close').addEventListener('click', () => {
+                    loadNotification.remove();
+                });
+            }
+            
+            // Hablar bienvenida después de 1 segundo
+            setTimeout(() => {
+                if (window.voiceAssistant) {
+                    window.voiceAssistant.speakWelcome();
+                }
+            }, 1000);
+            
+            // Añadir animaciones CSS
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeOut {
+                    from { opacity: 1; }
+                    to { opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            console.log('Sistema El Tesoro inicializado exitosamente');
+        });
+
+        // ===== FUNCIONES GLOBALES UTILES =====
+        function showNotification(message, type = 'info') {
+            const icon = {
+                'success': '✅',
+                'error': '❌',
+                'warning': '⚠️',
+                'info': 'ℹ️'
+            }[type];
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.setAttribute('role', 'alert');
+            notification.setAttribute('aria-live', 'polite');
+            
+            notification.innerHTML = `
+                <span class="notification-icon" aria-hidden="true">${icon}</span>
+                <span class="notification-text">${message}</span>
+                <button class="notification-close" aria-label="Cerrar notificación">×</button>
+            `;
+            
+            const notificationArea = document.querySelector('.notification-area');
+            if (notificationArea) {
+                notificationArea.appendChild(notification);
+                
+                // Auto-remover después de 5 segundos
+                setTimeout(() => {
+                    notification.remove();
+                }, 5000);
+                
+                // Botón para cerrar
+                notification.querySelector('.notification-close').addEventListener('click', () => {
+                    notification.remove();
+                });
+            }
+        }
+
+        // Exportar para uso global
+        window.showNotification = showNotification;
+    </script>
+</body>
+</html>
